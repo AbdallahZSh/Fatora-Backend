@@ -77,14 +77,28 @@ class CustomerRepository(
 مهم: حتى لو حاول جزء آخر من التطبيق استدعاء DAO مباشرةً، سيظل شرط الرصيد الصفري مطبقًا.  */
     }
 
-    // Restore customer | استعادة عميل من الأرشيف
+    // Restore customer | استرجاع عميل من الأرشيف
     suspend fun restoreCustomer(id: String) {
 
+        // Check customer ID | التأكد من أن رقم العميل غير فارغ
+        require(id.isNotBlank()) {
+            "Customer ID cannot be empty"
+        }
+
+        // Check that customer exists | التأكد من وجود العميل
         val customer = customerDao.getCustomerById(id)
             ?: throw IllegalArgumentException("Customer not found")
 
-        if (customer.isArchived) {
-            customerDao.restoreCustomer(id)
+        // Do nothing if customer is already active
+        // عدم تنفيذ شيء إذا كان العميل نشطاً بالفعل
+        if (!customer.isArchived) return
+
+        // Restore customer | استرجاع العميل
+        val updatedRows = customerDao.restoreCustomer(id)
+
+        // Check restoration result | التأكد من نجاح الاسترجاع
+        check(updatedRows == 1) {
+            "Failed to restore customer"
         }
     }
 
