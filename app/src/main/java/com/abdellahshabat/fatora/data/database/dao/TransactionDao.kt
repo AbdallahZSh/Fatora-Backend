@@ -79,5 +79,5 @@ interface TransactionDao {
 
     // Update transaction | تعديل عملية مالية
     @Update
-    suspend fun updateTransaction(transaction: Transaction)
+    suspend fun updateTransaction(transaction: Transaction): Int
 }

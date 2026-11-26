@@ -67,6 +67,7 @@ class CustomerRepository(
         check(updatedRows == 1) {
             "Cannot archive customer with outstanding balance"
         }
+
         /*
 * ما الذي تغير؟
 - نتأكد أن العميل موجود.
@@ -75,6 +76,7 @@ class CustomerRepository(
 - إذا أعاد DAO القيمة 1، فهذا يعني نجاح الأرشفة.
 - إذا أعاد 0، فهذا يعني أن الأرشفة لم تتم، مثلًا بسبب وجود دين أو رصيد دائن.
 مهم: حتى لو حاول جزء آخر من التطبيق استدعاء DAO مباشرةً، سيظل شرط الرصيد الصفري مطبقًا.  */
+
     }
 
     // Restore customer | استرجاع عميل من الأرشيف

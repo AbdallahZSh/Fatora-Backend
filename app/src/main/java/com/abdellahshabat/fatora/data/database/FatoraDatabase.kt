@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.TypeConverters
 
 import com.abdellahshabat.fatora.data.database.dao.CustomerDao
 import com.abdellahshabat.fatora.data.database.dao.TransactionDao
@@ -17,6 +18,7 @@ import com.abdellahshabat.fatora.data.database.entity.Transaction
 
 //"@Database وظيفته "
 // يخبر Room أن هذا تعريف قاعدة البيانات
+@TypeConverters(TransactionTypeConverter::class)
 @Database(
 //entities	يحدد الجداول الموجودة
     entities = [

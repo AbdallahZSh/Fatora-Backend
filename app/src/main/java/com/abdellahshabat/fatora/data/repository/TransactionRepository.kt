@@ -79,6 +79,10 @@ class TransactionRepository(
             "Cannot update transactions for an archived customer"
         }
 
-        transactionDao.updateTransaction(transaction)
+        val updatedRows = transactionDao.updateTransaction(transaction)
+
+        check(updatedRows == 1) {
+            "Transaction not found or update failed"
+        }
     }
 }
