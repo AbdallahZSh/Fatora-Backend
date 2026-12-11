@@ -53,5 +53,6 @@ data class Transaction(
 // PAYMENT = Customer paid the shop.
 enum class TransactionType {
     DEBT,
-    PAYMENT
+    PAYMENT,
+    PAID
 }
