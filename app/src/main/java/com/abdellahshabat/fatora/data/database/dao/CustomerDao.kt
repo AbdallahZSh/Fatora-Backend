@@ -129,5 +129,21 @@ interface CustomerDao {
 """
     )
     suspend fun restoreCustomer(customerId: String): Int
+
+    // Get all customers, including archived customers
+// جلب جميع العملاء، بما فيهم المؤرشفون
+    @Query("SELECT * FROM customers ORDER BY createdAt DESC")
+    suspend fun getAllCustomers(): List<Customer>
+
+    // Insert multiple customers
+// إدخال مجموعة من العملاء
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertCustomers(customers: List<Customer>)
+
+    // Delete all customers
+// حذف جميع العملاء عند الاستعادة فقط
+    @Query("DELETE FROM customers")
+    suspend fun deleteAllCustomers()
 }
 //لاحظ أننا لم نضف دالة لحذف العميل نهائيًا. السبب أننا نريد المحافظة على السجل المالي للعملاء، ونستخدم الأرشفة بدل الحذف.
+

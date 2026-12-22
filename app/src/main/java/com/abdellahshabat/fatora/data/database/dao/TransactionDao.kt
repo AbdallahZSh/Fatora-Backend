@@ -80,4 +80,14 @@ interface TransactionDao {
     // Update transaction | تعديل عملية مالية
     @Update
     suspend fun updateTransaction(transaction: Transaction): Int
+
+    // Insert multiple transactions
+// إدخال مجموعة من المعاملات
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertTransactions(transactions: List<Transaction>)
+
+    // Delete all transactions
+// حذف جميع المعاملات عند الاستعادة فقط
+    @Query("DELETE FROM transactions")
+    suspend fun deleteAllTransactions()
 }
