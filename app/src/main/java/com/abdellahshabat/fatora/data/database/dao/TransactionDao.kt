@@ -1,4 +1,3 @@
-
 package com.abdellahshabat.fatora.data.database.dao
 
 import androidx.room.Dao
@@ -8,23 +7,25 @@ import androidx.room.Query
 import androidx.room.Update
 import com.abdellahshabat.fatora.data.database.entity.Transaction
 
-/*
- هذا الملف مسؤول عن العمليات المالية.
-سنحتاج إلى:
-- إضافة دين.
-- إضافة دفعة.
-- عرض عمليات عميل معين.
-- عرض جميع العمليات.
-- حساب مجموع الديون.
-- حساب مجموع الدفعات.
-- حساب الرصيد النهائي.*/
-
+/**
+ * هذا الملف مسؤول عن عمليات قاعدة البيانات الخاصة بالمعاملات المالية.
+ */
 @Dao
 interface TransactionDao {
 
     // Add a transaction | إضافة عملية مالية
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertTransaction(transaction: Transaction)
+
+    // Get transaction by ID | جلب معاملة باستخدام رقمها
+    @Query("""
+        SELECT * FROM transactions
+        WHERE id = :transactionId
+        LIMIT 1
+    """)
+    suspend fun getTransactionById(
+        transactionId: String
+    ): Transaction?
 
     // Get customer transactions | جلب عمليات عميل معين
     @Query("""
@@ -81,13 +82,22 @@ interface TransactionDao {
     @Update
     suspend fun updateTransaction(transaction: Transaction): Int
 
-    // Insert multiple transactions
-// إدخال مجموعة من المعاملات
-    @Insert(onConflict = OnConflictStrategy.ABORT)
-    suspend fun insertTransactions(transactions: List<Transaction>)
+    // Delete one transaction | حذف معاملة واحدة
+    @Query("""
+        DELETE FROM transactions
+        WHERE id = :transactionId
+    """)
+    suspend fun deleteTransaction(
+        transactionId: String
+    ): Int
 
-    // Delete all transactions
-// حذف جميع المعاملات عند الاستعادة فقط
+    // Insert multiple transactions | إدخال مجموعة من المعاملات
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertTransactions(
+        transactions: List<Transaction>
+    )
+
+    // Delete all transactions | حذف جميع المعاملات عند الاستعادة فقط
     @Query("DELETE FROM transactions")
     suspend fun deleteAllTransactions()
 }

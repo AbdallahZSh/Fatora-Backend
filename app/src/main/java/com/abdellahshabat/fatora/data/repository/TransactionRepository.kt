@@ -1,11 +1,13 @@
-
 package com.abdellahshabat.fatora.data.repository
 
 import com.abdellahshabat.fatora.data.database.dao.CustomerDao
 import com.abdellahshabat.fatora.data.database.dao.TransactionDao
 import com.abdellahshabat.fatora.data.database.entity.Transaction
 
-/*هذا الملف مسؤول عن تنظيم العمليات المالية والتحقق من العميل والمبلغ قبل إرسال العملية إلى DAO.*/
+/**
+ * هذا الملف ينظم العمليات المالية ويتحقق من البيانات
+ * قبل تنفيذ عمليات قاعدة البيانات.
+ */
 class TransactionRepository(
     private val transactionDao: TransactionDao,
     private val customerDao: CustomerDao
@@ -40,7 +42,6 @@ class TransactionRepository(
     suspend fun getCustomerTransactions(
         customerId: String
     ): List<Transaction> {
-
         return transactionDao.getCustomerTransactions(customerId)
     }
 
@@ -79,10 +80,48 @@ class TransactionRepository(
             "Cannot update transactions for an archived customer"
         }
 
-        val updatedRows = transactionDao.updateTransaction(transaction)
+        val updatedRows =
+            transactionDao.updateTransaction(transaction)
 
         check(updatedRows == 1) {
             "Transaction not found or update failed"
         }
+    }
+
+    // Delete transaction | حذف معاملة مالية
+    // Returns the customer ID so the balance can be recalculated.
+    suspend fun deleteTransaction(transactionId: String): String {
+
+        // Find the transaction before deleting it
+        // البحث عن المعاملة قبل حذفها
+        val transaction = transactionDao.getTransactionById(
+            transactionId
+        ) ?: throw IllegalArgumentException("Transaction not found")
+
+        // Check that the customer still exists
+        // التأكد من وجود العميل
+        val customer = customerDao.getCustomerById(
+            transaction.customerId
+        ) ?: throw IllegalArgumentException("Customer not found")
+
+        // Do not change the financial history of archived customers
+        // منع حذف معاملات العملاء المؤرشفين
+        require(!customer.isArchived) {
+            "Cannot delete transactions for an archived customer"
+        }
+
+        // Delete the selected transaction
+        // حذف المعاملة المحددة
+        val deletedRows = transactionDao.deleteTransaction(
+            transactionId
+        )
+
+        check(deletedRows == 1) {
+            "Transaction deletion failed"
+        }
+
+        // Return customer ID to calculate the new balance
+        // إرجاع رقم العميل لحساب رصيده الجديد
+        return transaction.customerId
     }
 }
