@@ -16,9 +16,10 @@ class CustomerRepository(
 
         // Remove unnecessary spaces from the name
         // إزالة المسافات الزائدة من الاسم
-        val cleanCustomer = customer.copy( /*حتى لا نخزن اسم العميل مع مسافات زائدة في بدايته أو نهايته.*/
-            name = customer.name.trim()
-        )
+        val cleanCustomer =
+            customer.copy( /*حتى لا نخزن اسم العميل مع مسافات زائدة في بدايته أو نهايته.*/
+                name = customer.name.trim()
+            )
 
         customerDao.insertCustomer(cleanCustomer)
     }
@@ -40,6 +41,50 @@ class CustomerRepository(
         }
 
         return customerDao.searchCustomers(query.trim())
+    }
+
+    // Update customer | تعديل بيانات العميل
+    suspend fun updateCustomer(
+        customerId: String,
+        name: String,
+        phone: String?
+    ) {
+
+        // Validate customer ID | التحقق من رقم العميل
+        require(customerId.isNotBlank()) {
+            "Customer ID cannot be empty"
+        }
+
+        // Validate customer name | التحقق من اسم العميل
+        require(name.isNotBlank()) {
+            "Customer name cannot be empty"
+        }
+
+        // Check that customer exists | التأكد من وجود العميل
+        val customer = customerDao.getCustomerById(customerId)
+            ?: throw IllegalArgumentException("Customer not found")
+
+        // Prevent updating archived customers
+        // منع تعديل بيانات العميل المؤرشف
+        check(!customer.isArchived) {
+            "Cannot update an archived customer"
+        }
+
+        // Clean customer information | تنظيف بيانات العميل
+        val cleanName = name.trim()
+        val cleanPhone = phone?.trim()?.takeIf { it.isNotEmpty() }
+
+        // Update customer information | تحديث بيانات العميل
+        val updatedRows = customerDao.updateCustomer(
+            customerId = customerId,
+            name = cleanName,
+            phone = cleanPhone
+        )
+
+        // Check update result | التأكد من نجاح التعديل
+        check(updatedRows == 1) {
+            "Failed to update customer"
+        }
     }
 
     suspend fun archiveCustomer(id: String) {

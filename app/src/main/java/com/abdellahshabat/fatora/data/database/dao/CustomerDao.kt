@@ -66,6 +66,22 @@ interface CustomerDao {
     )
     suspend fun getArchivedCustomers(): List<Customer>
 
+    // Update customer information | تعديل بيانات العميل
+    @Query(
+        """
+    UPDATE customers
+    SET name = :name,
+        phone = :phone
+    WHERE id = :customerId
+    AND isArchived = 0
+"""
+    )
+    suspend fun updateCustomer(
+        customerId: String,
+        name: String,
+        phone: String?
+    ): Int
+
     // Archive customer only if the balance is zero
 // أرشفة العميل فقط إذا كان رصيده النهائي صفراً
     @Query(
@@ -104,12 +120,14 @@ interface CustomerDao {
 
 
     // Restore customer | استرجاع العميل من الأرشيف
-    @Query("""
+    @Query(
+        """
     UPDATE customers
     SET isArchived = 0 /**/
     WHERE id = :customerId
     AND isArchived = 1 /*exsist clint*/
-""")
+"""
+    )
     suspend fun restoreCustomer(customerId: String): Int
 }
 //لاحظ أننا لم نضف دالة لحذف العميل نهائيًا. السبب أننا نريد المحافظة على السجل المالي للعملاء، ونستخدم الأرشفة بدل الحذف.
