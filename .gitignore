@@ -18,3 +18,6 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Voice backend secrets
+voice-backend/.env
